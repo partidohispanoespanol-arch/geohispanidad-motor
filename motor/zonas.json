@@ -1,0 +1,74 @@
+[
+ {
+  "id": "gibraltar",
+  "nombre": "Estrecho de Gibraltar",
+  "lat": 35.97,
+  "lon": -5.6,
+  "r": 70,
+  "texto": "Paso entre el Atlántico y el Mediterráneo. Rutas de narcotráfico (hachís y cocaína en narcolanchas), migración irregular y presencia británica en Gibraltar."
+ },
+ {
+  "id": "ceuta",
+  "nombre": "Ceuta",
+  "lat": 35.89,
+  "lon": -5.32,
+  "r": 18,
+  "texto": "Ciudad española en el norte de África. Marruecos reclama su soberanía. Entre el 30 y el 31 de julio de 2026 hubo una entrada irregular masiva de decenas de miles de personas."
+ },
+ {
+  "id": "melilla",
+  "nombre": "Melilla",
+  "lat": 35.29,
+  "lon": -2.94,
+  "r": 18,
+  "texto": "Ciudad española en el norte de África, con frontera terrestre con Marruecos, que reclama su soberanía."
+ },
+ {
+  "id": "canarias",
+  "nombre": "Aguas de Canarias",
+  "lat": 28.3,
+  "lon": -15.6,
+  "r": 160,
+  "texto": "Principal ruta migratoria atlántica hacia España. Hay una disputa con Marruecos por la delimitación de las aguas frente al Sáhara."
+ },
+ {
+  "id": "sahara",
+  "nombre": "Sáhara Occidental",
+  "lat": 25.0,
+  "lon": -12.5,
+  "r": 260,
+  "texto": "Antigua provincia española. Desde noviembre de 2020 hay un conflicto de baja intensidad entre Marruecos y el Frente Polisario a lo largo del muro."
+ },
+ {
+  "id": "ormuz",
+  "nombre": "Estrecho de Ormuz",
+  "lat": 26.55,
+  "lon": 56.25,
+  "r": 110,
+  "texto": "Salida del golfo Pérsico. Por aquí sale una gran parte del petróleo y el gas del mundo. En 2026 ha habido ataques continuos a buques."
+ },
+ {
+  "id": "bab",
+  "nombre": "Bab el-Mandeb",
+  "lat": 12.6,
+  "lon": 43.4,
+  "r": 110,
+  "texto": "Une el mar Rojo con el golfo de Adén. Los hutíes de Yemen atacan a buques mercantes."
+ },
+ {
+  "id": "suez",
+  "nombre": "Canal de Suez",
+  "lat": 30.6,
+  "lon": 32.33,
+  "r": 90,
+  "texto": "Une el Mediterráneo con el mar Rojo. Su tráfico depende de la seguridad en Bab el-Mandeb."
+ },
+ {
+  "id": "panama",
+  "nombre": "Canal de Panamá",
+  "lat": 9.1,
+  "lon": -79.7,
+  "r": 70,
+  "texto": "Paso clave entre el Atlántico y el Pacífico, en un país hispano."
+ }
+]
