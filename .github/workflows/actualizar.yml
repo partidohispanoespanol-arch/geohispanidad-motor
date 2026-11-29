@@ -1,0 +1,74 @@
+name: Actualizar mapa de seguridad
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar el motor desde la web (solo la primera vez)
+        run: |
+          if [ ! -f motor/actualizar.py ]; then
+            base="https://partidohispanista.pages.dev/radar/motor"
+            mkdir -p motor
+            for f in actualizar.py extras.py paises.json zonas.json; do
+              curl -fsSL "$base/$f?i=$(date +%s)" -o "motor/$f"
+            done
+            printf '%s  %s\n' \
+              0935e18abc604c6db1683045b8c6586f1a9123a06de955cd829f4b0ebe1820f9 motor/actualizar.py \
+              27f14eceeb867e5a7b731d3dc07cf1731d4af689353360026c1913c62baa159c motor/extras.py \
+              73cd43061971c29b336bce511e5612e4c0135355f3261b2e5b3ffc78c8fd19de motor/paises.json \
+              3b2adb11ea65738c206650f1b0d154094c8a55dc21676e24ea8698da5cb79cba motor/zonas.json \
+              | sha256sum -c -
+            git config user.name "mapa-bot"
+            git config user.email "mapa-bot@users.noreply.github.com"
+            git add motor && git commit -m "Instalar el motor del Radar 360" && git push
+          fi
+
+      - name: Recuperar datos anteriores
+        run: |
+          git fetch origin datos:datos 2>/dev/null && git --work-tree=. checkout datos -- datos 2>/dev/null || mkdir -p datos
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ejecutar el motor
+        run: python motor/actualizar.py
+
+      - name: Capas en vivo
+        env:
+          AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY }}
+        run: |
+          pip install -q websockets
+          python motor/extras.py
+
+      - name: Publicar datos en la rama datos
+        run: |
+          mkdir -p /tmp/pub && cp datos/*.json /tmp/pub/
+          cd /tmp/pub
+          git init -q -b datos
+          git config user.name "mapa-bot"
+          git config user.email "mapa-bot@users.noreply.github.com"
+          git add . && git commit -qm "Datos $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" datos
+
+      - name: Mantener viva la tarea programada
+        run: |
+          curl -s -X PUT -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/actualizar.yml/enable" || true
+            
