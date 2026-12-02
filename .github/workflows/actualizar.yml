@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   actions: write
+  models: read      # IA gratuita de GitHub Models para los análisis largos
 
 concurrency:
   group: actualizar
@@ -20,23 +21,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar el motor desde la web (solo la primera vez)
+      - name: Traer la última versión del motor desde la web de Las Alas
         run: |
-          if [ ! -f motor/actualizar.py ]; then
-            base="https://partidohispanista.pages.dev/radar/motor"
-            mkdir -p motor
-            for f in actualizar.py extras.py paises.json zonas.json; do
-              curl -fsSL "$base/$f?i=$(date +%s)" -o "motor/$f"
-            done
-            printf '%s  %s\n' \
-              0935e18abc604c6db1683045b8c6586f1a9123a06de955cd829f4b0ebe1820f9 motor/actualizar.py \
-              27f14eceeb867e5a7b731d3dc07cf1731d4af689353360026c1913c62baa159c motor/extras.py \
-              73cd43061971c29b336bce511e5612e4c0135355f3261b2e5b3ffc78c8fd19de motor/paises.json \
-              3b2adb11ea65738c206650f1b0d154094c8a55dc21676e24ea8698da5cb79cba motor/zonas.json \
-              | sha256sum -c -
-            git config user.name "mapa-bot"
-            git config user.email "mapa-bot@users.noreply.github.com"
-            git add motor && git commit -m "Instalar el motor del Radar 360" && git push
+          # Así cada mejora del motor llega sola al subir el ZIP a Cloudflare, sin tocar GitHub.
+          base="https://partidohispanista.pages.dev/radar/motor"
+          mkdir -p /tmp/motor
+          ok=1
+          for f in actualizar.py extras.py paises.json zonas.json; do
+            curl -fsSL "$base/$f?i=$(date +%s)" -o "/tmp/motor/$f" || ok=0
+          done
+          if [ "$ok" = 1 ] && python3 -m py_compile /tmp/motor/actualizar.py /tmp/motor/extras.py \
+             && python3 -c "import json;json.load(open('/tmp/motor/paises.json'));json.load(open('/tmp/motor/zonas.json'))"; then
+            mkdir -p motor && cp /tmp/motor/* motor/ && echo "Motor actualizado desde la web."
+          else
+            echo "No se pudo traer el motor de la web: se usa el que ya hay en el repositorio."
           fi
 
       - name: Recuperar datos anteriores
@@ -48,6 +46,8 @@ jobs:
           python-version: "3.12"
 
       - name: Ejecutar el motor
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python motor/actualizar.py
 
       - name: Capas en vivo
