@@ -32,7 +32,7 @@ jobs:
           done
           if [ "$ok" = 1 ] && python3 -m py_compile /tmp/motor/actualizar.py /tmp/motor/extras.py \
              && python3 -c "import json;json.load(open('/tmp/motor/paises.json'));json.load(open('/tmp/motor/zonas.json'))"; then
-            mkdir -p motor && cp /tmp/motor/* motor/ && echo "Motor actualizado desde la web."
+            mkdir -p motor && cp /tmp/motor/*.py /tmp/motor/*.json motor/ && echo "Motor actualizado desde la web."
           else
             echo "No se pudo traer el motor de la web: se usa el que ya hay en el repositorio."
           fi
